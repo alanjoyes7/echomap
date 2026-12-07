@@ -1,4 +1,8 @@
-export function detectShock(z: number) {
+import type { RoadEvent } from "../types/roadEvent";
+
+type Detection = { detected: false; severity: null } | { detected: true; severity: RoadEvent["severity"] };
+
+export function detectShock(z: number): Detection {
   const value = Math.abs(z);
 
   if (value > 2.0) {

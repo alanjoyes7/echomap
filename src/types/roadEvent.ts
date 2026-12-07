@@ -1,9 +1,9 @@
 export interface RoadEvent {
   timestamp: number;
 
-  latitude: number;
+  latitude: number | null;
 
-  longitude: number;
+  longitude: number | null;
 
   eventType: "POTHOLE" | "SPEED_BREAKER" | "ROUGH_ROAD";
 

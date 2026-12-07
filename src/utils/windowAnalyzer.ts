@@ -29,3 +29,7 @@ export function getAverage() {
 export function getHighSamples(threshold = 1.5) {
   return samples.filter((s) => s > threshold).length;
 }
+
+export function resetSamples() {
+  samples.length = 0;
+}

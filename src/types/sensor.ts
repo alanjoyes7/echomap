@@ -1,8 +1,8 @@
 export interface SensorRecord {
   timestamp: number;
 
-  latitude: number;
-  longitude: number;
+  latitude: number | null;
+  longitude: number | null;
 
   accelerometer: {
     x: number;

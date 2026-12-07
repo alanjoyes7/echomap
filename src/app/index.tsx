@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, ScrollView, Text, View } from "react-native";
+import { Button, Platform, ScrollView, Share, Text, View } from "react-native";
+import type { LocationSubscription } from "expo-location";
 import { startLocationTracking } from "../services/locationService";
 import { startAccelerometer, startGyroscope } from "../services/sensorService";
 import { classifyEvent } from "../utils/classifier";
@@ -11,6 +12,7 @@ import {
   getAverage,
   getPeak,
   getHighSamples,
+  resetSamples,
 } from "../utils/windowAnalyzer";
 export default function HomeScreen() {
   const [accel, setAccel] = useState({
@@ -26,11 +28,13 @@ export default function HomeScreen() {
   });
 
   const [location, setLocation] = useState({
-    latitude: 0,
-    longitude: 0,
+    latitude: null as number | null,
+    longitude: null as number | null,
     accuracy: 0,
   });
 
+  const [locationError, setLocationError] = useState("");
+  const [shareError, setShareError] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const [sampleCount, setSampleCount] = useState(0);
   const [eventCount, setEventCount] = useState(0);
@@ -52,11 +56,12 @@ export default function HomeScreen() {
   useEffect(() => {
     locationRef.current = location;
   }, [location]);
-  useEffect(() => {
-    isRecordingRef.current = isRecording;
-  }, [isRecording]);
   const startRecording = () => {
+    setShareError("");
     startNewRide();
+    resetSamples();
+    setPeakZ(0);
+    setAvgZ(0);
 
     clearEvents();
     setPotholes(0);
@@ -69,18 +74,24 @@ export default function HomeScreen() {
 
     setEventCount(0);
 
+    isRecordingRef.current = true;
     setIsRecording(true);
-
-    console.log("Recording Started");
   };
 
   const stopRecording = () => {
+    isRecordingRef.current = false;
     setIsRecording(false);
+  };
 
-    const data = getRideData();
-    console.log("Events:", getEvents());
-
-    console.log(`Recording stopped. ${data.length} samples collected.`);
+  const shareRide = async () => {
+    setShareError("");
+    try {
+      await Share.share({
+        message: JSON.stringify({ version: 1, events: getEvents(), samples: getRideData() }),
+      });
+    } catch {
+      setShareError("Unable to share the ride on this device.");
+    }
   };
 
   useEffect(() => {
@@ -112,7 +123,7 @@ export default function HomeScreen() {
 
           eventType,
 
-          severity: shock.severity as any,
+          severity: shock.severity,
 
           shockValue: Math.abs(data.z),
         });
@@ -131,14 +142,6 @@ export default function HomeScreen() {
 
         setEventCount((prev) => prev + 1);
 
-        console.log(
-          "Event:",
-          eventType,
-          "Peak:",
-          getPeak().toFixed(2),
-          "Avg:",
-          getAverage().toFixed(2),
-        );
       }
       addRecord({
         timestamp: Date.now(),
@@ -161,9 +164,11 @@ export default function HomeScreen() {
 
     const gyroSub = startGyroscope(setGyro);
 
-    let locationSub: any;
+    let locationSub: LocationSubscription | undefined;
+    let cancelled = false;
 
     startLocationTracking((loc) => {
+      if (cancelled) return;
       setLocation({
         latitude: loc.coords.latitude,
         longitude: loc.coords.longitude,
@@ -171,11 +176,15 @@ export default function HomeScreen() {
       });
     })
       .then((sub) => {
-        locationSub = sub;
+        if (cancelled) sub.remove();
+        else locationSub = sub;
       })
-      .catch(console.error);
+      .catch(() => {
+        if (!cancelled) setLocationError("GPS is unavailable. Samples will keep their sensor readings.");
+      });
 
     return () => {
+      cancelled = true;
       accelSub.remove();
       gyroSub.remove();
 
@@ -200,6 +209,12 @@ export default function HomeScreen() {
       >
         EchoMap
       </Text>
+      <Text>Record phone motion and review candidate road-surface events.</Text>
+      {locationError ? <Text accessibilityRole="alert">{locationError}</Text> : null}
+      {shareError ? <Text accessibilityRole="alert">{shareError}</Text> : null}
+      {Platform.OS !== "web" && !isRecording && sampleCount > 0 ? (
+        <Button title="Share ride JSON (includes GPS if available)" onPress={shareRide} />
+      ) : null}
 
       <View
         style={{
