@@ -2,6 +2,10 @@
 
 EchoMap is an Expo prototype that uses phone motion and foreground GPS to record candidate road-surface events. It classifies unusual vertical acceleration into pothole, speed-breaker, and rough-road candidates with transparent thresholds.
 
+[Open the public ride replay](https://alanjoyes-echomap.onrender.com/)
+
+The web replay visualizes a synthetic ride, steps through each motion sample, and shows the same classifier used on-device.
+
 ## Try a ride
 
 Requires Node.js 22.13+ and a physical device with Expo SDK 56 support. Use a passenger or a securely mounted phone when collecting data.
