@@ -1,3 +1,4 @@
+import { Link } from "expo-router";
 import { useEffect, useState } from "react";
 import { Button, ScrollView, StyleSheet, Text, View } from "react-native";
 import { analyzeSample, sampleRide } from "../data/sampleRide";
@@ -28,6 +29,7 @@ export default function RideReplay() {
     <ScrollView style={styles.background} contentContainerStyle={styles.content}>
       <Text accessibilityRole="header" style={styles.title}>EchoMap ride replay</Text>
       <Text style={styles.copy}>Replay synthetic phone motion to see how EchoMap classifies road bumps. The browser demo uses a fixed recording and does not request location.</Text>
+      <Link href={"https://alanjoyes-echomap.onrender.com/account/"}>Log in or sign up</Link>
       <View style={styles.panel}>
         <Text accessibilityRole="header" style={styles.heading}>Motion timeline</Text>
         <View style={styles.chart} accessibilityLabel="Vertical acceleration by sample">

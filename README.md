@@ -24,3 +24,5 @@ npx expo start
 Expo sensors sample acceleration and rotation. The recorder tracks a ten-sample window of vertical acceleration, checks the shock threshold, and classifies each candidate using window statistics. GPS is attached when available. Rides stay in memory until shared, and starting another ride clears the previous recording.
 
 Run `npx tsc --noEmit` for type checking or `npx expo export --platform web` to build the web view. A real device is needed to validate motion and GPS behavior. The thresholds depend on phone orientation and mount, and the prototype does not include a shared road map, server, or calibrated accuracy results.
+
+The hosted demo links to optional accounts. See the [portfolio account setup](https://github.com/alanjoyes7/alanjoyes7#optional-portfolio-accounts) to activate email/password authentication with Firebase Spark. The public demo remains available and does not share or sync its sample data with the account page.
